@@ -23,7 +23,9 @@ jobs:
       - name: Render Split Street 16:9 Video
         env:
           FPS: ${{ github.event.inputs.fps }}
-        run: python3 split_street.py
+        run: |
+          cp *.mp3 voice.mp3
+          python3 split_street.py
 
       - name: Upload Finished Video
         uses: actions/upload-artifact@v4
