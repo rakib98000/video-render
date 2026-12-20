@@ -1,12 +1,12 @@
-name: Render Animation
+name: Render Split Street (16:9)
 
 on:
   workflow_dispatch:
     inputs:
-      title:
-        description: 'Video title'
+      fps:
+        description: 'Frame rate (30 or 60)'
         required: false
-        default: 'The War Fought Over a Bucket'
+        default: '30'
 
 jobs:
   render:
@@ -15,42 +15,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -o bucket_termux.zip
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Install dependencies
-        working-directory: ./bucket
         run: |
-          chmod +x *.sh work/*.sh
-          sudo bash setup_ubuntu.sh
-          sudo chown -R $USER:$USER .
-          npx playwright install chromium
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow
 
-      - name: Run build and render
-        working-directory: ./bucket
+      - name: Render Split Street 16:9 Video
         env:
-          WORKERS: "4"
-          STEPS: "audio render"
-        run: |
-          TITLE="${{ github.event.inputs.title }}"
-          if [ -z "$TITLE" ]; then
-            TITLE="The War Fought Over a Bucket"
-          fi
-          bash make.sh "$TITLE"
-          rm -rf frames_cap
-          cp -r frames frames_cap
-          FRAMES=frames_cap bash finish.sh "$TITLE"
+          FPS: ${{ github.event.inputs.fps }}
+        run: python3 split_street.py
 
-      - name: Upload finished video
-        if: always()
+      - name: Upload Finished Video
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-video
-          path: |
-            bucket/out/
-            bucket/*.mp4
+          name: split-street-16x9-video
+          path: split_street_16x9.mp4
