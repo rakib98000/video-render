@@ -33,16 +33,15 @@ jobs:
 
       - name: Run build and render
         working-directory: ./bucket
+        env:
+          WORKERS: "4"
+          STEPS: "audio render finish check"
         run: |
           TITLE="${{ github.event.inputs.title }}"
           if [ -z "$TITLE" ]; then
             TITLE="The War Fought Over a Bucket"
           fi
-          if ! bash make.sh "$TITLE"; then
-            echo "=== RENDER LOG ==="
-            cat work/render.log || true
-            exit 1
-          fi
+          bash make.sh "$TITLE"
 
       - name: Upload finished video
         if: always()
@@ -52,4 +51,3 @@ jobs:
           path: |
             bucket/out/
             bucket/*.mp4
-            bucket/work/*.log
