@@ -28,7 +28,12 @@ jobs:
         run: |
           chmod +x *.sh work/*.sh
           sudo bash setup_ubuntu.sh
-          npm install
+          sudo chown -R $USER:$USER .
+          if [ -d /root/.cache/ms-playwright ]; then
+            mkdir -p ~/.cache
+            sudo cp -r /root/.cache/ms-playwright ~/.cache/
+            sudo chown -R $USER:$USER ~/.cache/ms-playwright
+          fi
 
       - name: Run build and render
         working-directory: ./bucket
