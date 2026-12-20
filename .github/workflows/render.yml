@@ -3,10 +3,10 @@ name: Render Animation
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: 'Argument for make.sh (leave blank for auto)'
+      title:
+        description: 'Video title'
         required: false
-        default: ''
+        default: 'The War Fought Over a Bucket'
 
 jobs:
   render:
@@ -23,11 +23,6 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Install dependencies
         working-directory: ./bucket
         run: |
@@ -40,25 +35,14 @@ jobs:
             sudo chown -R $USER:$USER ~/.cache/ms-playwright
           fi
 
-      - name: Inspect scripts and render
+      - name: Run build and render
         working-directory: ./bucket
         run: |
-          echo "=== make.sh ==="
-          cat make.sh
-          echo "=== README.md ==="
-          if [ -f README.md ]; then cat README.md; fi
-          echo "=== Running render ==="
-          TARGET="${{ github.event.inputs.target }}"
-          if [ -z "$TARGET" ]; then
-            # Try common default arguments if none provided
-            if grep -q "all" make.sh; then
-              TARGET="all"
-            else
-              TARGET="main"
-            fi
+          TITLE="${{ github.event.inputs.title }}"
+          if [ -z "$TITLE" ]; then
+            TITLE="The War Fought Over a Bucket"
           fi
-          bash make.sh "$TARGET"
-          if [ -f finish.sh ]; then bash finish.sh; fi
+          bash make.sh "$TITLE"
 
       - name: Upload finished video
         uses: actions/upload-artifact@v4
