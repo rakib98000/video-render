@@ -1,0 +1,45 @@
+name: Render Animation
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: unzip -o bucket_termux.zip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: ./bucket
+        run: |
+          chmod +x *.sh work/*.sh
+          sudo bash setup_ubuntu.sh
+          npm install
+
+      - name: Run build and render
+        working-directory: ./bucket
+        run: |
+          bash make.sh
+          if [ -f finish.sh ]; then bash finish.sh; fi
+
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-video
+          path: |
+            bucket/out/
+            bucket/*.mp4
