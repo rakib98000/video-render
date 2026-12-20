@@ -35,13 +35,16 @@ jobs:
         working-directory: ./bucket
         env:
           WORKERS: "4"
-          STEPS: "audio render finish check"
+          STEPS: "audio render"
         run: |
           TITLE="${{ github.event.inputs.title }}"
           if [ -z "$TITLE" ]; then
             TITLE="The War Fought Over a Bucket"
           fi
           bash make.sh "$TITLE"
+          rm -rf frames_cap
+          cp -r frames frames_cap
+          FRAMES=frames_cap bash finish.sh "$TITLE"
 
       - name: Upload finished video
         if: always()
