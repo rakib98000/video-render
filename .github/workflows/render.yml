@@ -42,12 +42,22 @@ jobs:
           if [ -z "$TITLE" ]; then
             TITLE="The War Fought Over a Bucket"
           fi
-          bash make.sh "$TITLE"
+          if ! bash make.sh "$TITLE"; then
+            echo "=== RENDER LOG ==="
+            cat work/render.log || true
+            echo "=== RENDER.SH ==="
+            cat work/render.sh || true
+            echo "=== RENDER.MJS ==="
+            cat work/render.mjs || true
+            exit 1
+          fi
 
       - name: Upload finished video
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: rendered-video
           path: |
             bucket/out/
             bucket/*.mp4
+            bucket/work/*.log
