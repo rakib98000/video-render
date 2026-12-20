@@ -2,6 +2,11 @@ name: Render Animation
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Argument for make.sh (leave blank for auto)'
+        required: false
+        default: ''
 
 jobs:
   render:
@@ -35,10 +40,24 @@ jobs:
             sudo chown -R $USER:$USER ~/.cache/ms-playwright
           fi
 
-      - name: Run build and render
+      - name: Inspect scripts and render
         working-directory: ./bucket
         run: |
-          bash make.sh
+          echo "=== make.sh ==="
+          cat make.sh
+          echo "=== README.md ==="
+          if [ -f README.md ]; then cat README.md; fi
+          echo "=== Running render ==="
+          TARGET="${{ github.event.inputs.target }}"
+          if [ -z "$TARGET" ]; then
+            # Try common default arguments if none provided
+            if grep -q "all" make.sh; then
+              TARGET="all"
+            else
+              TARGET="main"
+            fi
+          fi
+          bash make.sh "$TARGET"
           if [ -f finish.sh ]; then bash finish.sh; fi
 
       - name: Upload finished video
